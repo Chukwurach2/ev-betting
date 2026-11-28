@@ -52,9 +52,10 @@ supported. Do not reverse the rule or search trip/rest cutoffs on this inspected
 2025–26season. The NHL goalie-confirmation mechanism remains separately data-blocked;
 this screen did not test announcements,goalie workload or executable prices.
 
-Today's2026-11-03Eastern substantial experiment slot is consumed. Continue exact
-paper settlement or permitted fresh-card review; do not run a second statistical
-screen today. Further mechanism tests require their own pre-outcome registration
+The2026-11-03Eastern substantial experiment slot was consumed by that screen.
+This is a historical receipt, not a restriction on later dates. Continue exact
+paper settlement or permitted fresh-card review; at most one new substantial
+experiment is allowed per Eastern day. Further mechanism tests require their own pre-outcome registration
 and usable authorized data. There is no validated strategy to activate from these
 NBA/NHL results, and missing current prices remain Pending rather than no-edge.
 
@@ -134,3 +135,13 @@ See [tennis-workload-data-feasibility-2026-10-30.md](tennis-workload-data-feasib
 A metadata-only audit identifies tournament dates/arbitrary match numbers as
 insufficient for a48-hour recovery test. The workload mechanism remains proposed;
 no match rows, backtest, fair probabilities or app strategy were created.
+
+## Historical per-book price feasibility (2026-11-28)
+
+The [NBA/NHL sample audit](historical-price-source-audit-2026-11-28.md) records
+new opening/closing and player-prop metadata without acquiring match rows.
+Two endpoints do not reconstruct T−60 quotes; the graded-only prop sample omits
+void/ungraded decisions. Neither source clears prospective profitability or
+independent confirmation gates. Seek authorized complete capture histories,
+not subgroup searches on these selected samples. Existing failed mechanisms
+remain failed; no new statistical experiment was run for this audit.
