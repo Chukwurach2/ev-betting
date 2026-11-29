@@ -1,0 +1,15 @@
+# November29 scheduled health failure: stale core, not authentication evidence
+
+At actual review time18:30–18:31Z, the scheduled [health run46280993486](https://github.com/Chukwurach2/ev-betting/actions/runs/46280993486), job141402890435, had failed its health step on main `3cf60a23081b2bd07a8de6fb52877f8e8e89103b`. Its retained report was checked at15:54:43.916747Z, not the later review time.
+
+The report classified collector age15,869seconds and picks age15,868seconds as stale against the existing150minute core threshold. Schedule sync was okay at15,870seconds under its26hour threshold; settlement was okay at3,464seconds under30hours. The stale non-core prop collector did not cause the down classification. An offline replay of the exact main health evaluator using retained component ages reproduced these classifications without database/provider access. Thresholds were not widened.
+
+The [scheduled collector run46257490312](https://github.com/Chukwurach2/ev-betting/actions/runs/46257490312), job141329368684, completed at11:30Z but reported **0captured,10duplicate,0failed,0requests,0credits budgeted**. Its capture and request fields do not establish successful current free-events authentication; nor does the later stale-health failure establish credential rejection. No current remaining-credit balance is available from these receipts. Existing stored captures were materialized according to that run, which does not make them fresh.
+
+Independent phone-feed reads timed out once. One bounded retry returned generated times18:30:32.418Z(NFL) and18:30:32.049Z(NBA), with18and14upcoming feed rows respectively and **zero fresh picks**. These are API observations, not rendered private-owner visibility. The09:33heartbeat was delayed until actual17:25Z, and the retry completed still later; nothing here is backdated as morning or pre-kickoff coverage.
+
+The official current NFL/NBA schedule pages were re-read. The three NFL flex-time fixes plus offline builder remain in tested [PR62](https://github.com/Chukwurach2/ev-betting/pull/62), not main. That PR passed exact-head CI46241822357, but this run made no merge/deployment/DB-write/manual-dispatch action. Source corrections alone must not be described as repairing production or generating quotes.
+
+This is a bounded read-only failure diagnosis. Private safe receipts/feed copies and the offline replay evidence are retained in ignored runs/health-review-2026-11-29T1831/. No raw logs, keys, account data, subscriber tables or private betting records are published. Existing browser approval and owner-sign-in limitations remain unresolved; no retry workaround was used. No new statistical experiment or provider odds request occurred. Research slot remains consumed by PR64.
+
+Next verification must inspect a genuinely newer collector run, source time, any quota headers it actually reports and the resulting feed. Do not dispatch a paid request merely to turn the same stale warning green. Repeated unchanged health failures need no duplicate chat alert.
