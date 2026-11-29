@@ -53,3 +53,8 @@ jobs:
         run: node --test tests/report-health.test.mjs
       - name: Sunday board fail-closed verdict
         run: node --test tests/sunday-board.test.mjs
+
+      - name: NFL schedule and phone game-card timing
+        run: |
+          python -m unittest tests.test_sync_schedule -v
+          node --test tests/game-cards.test.mjs

@@ -35,9 +35,10 @@ The existing game-card test file adds two offline checks using the versioned
 schedule: each game remains upcoming immediately before its reviewed start and
 closes immediately after; fresh synthetic quotes bearing the old kickoff cannot
 become picks for the corrected game. Both checks fail on the previous schedule.
-The13game-card checks and8existing schedule-sync checks pass locally. No new
-test file needs a separate CI command; the regressions run with the existing
-game-card suite. Data audit confirms exactly three changed fields.
+The13game-card checks and8existing schedule-sync checks pass locally. PR CI
+explicitly runs both suites; the prior focused workflow did not exercise them.
+The two new regressions live in the existing game-card test file. Data audit
+confirms exactly three changed schedule fields.
 
 Do not retime captured quotes, reference snapshots, private observations,
 checkpoint receipts or the frozen model/journal to make them join. Recheck exact
