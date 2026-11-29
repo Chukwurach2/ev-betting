@@ -232,6 +232,19 @@
       "prior_exposure": "Whole2025-26NHLseason inspected in homecoming development study;no untouched-holdout or independent-compiler claim. Header/hash rechecked Nov10;no immediate-rematch group counts/outcomes/contrasts inspected before registration.",
       "next": "Implement/test on synthetic fixtures and verify source-target semantics before one fixed evaluation. Preserve disappointing/underpowered result.",
       "report": null
+    },
+    {
+      "id": "nhl-prior-overtime-calibration-v1",
+      "market_family": "nhl_full_game_moneyline_closing_calibration",
+      "status": "completed_descriptive_not_supported",
+      "role": "exploratory_reused_development_only",
+      "protocol": "research/protocols/nhl-prior-overtime-calibration-v1.json",
+      "hypothesis": "Among teams on a next-Eastern-day18–36hour start gap against an opponent with at least48hours between starts, teams whose immediately prior game went beyond regulation have a lower full-game win residual versus consensus closing probability than otherwise eligible teams whose prior game ended in regulation.",
+      "prior_inspection": "The entire2025–26source was already inspected for homecoming and immediate-rematch work. This is reused development data, not an untouched season, independent replication or blind sample. New overtime subgroup counts/endpoints have not been calculated. Old homecoming failure and rematch coverage failure remain unchanged; no cutoff rescue.",
+      "registered_at": "2026-11-29T06:03:37Z",
+      "report": "docs/nhl-prior-overtime-calibration-v1-results.md",
+      "outcome": "56treated/22wins;154controls/71wins. Residual contrast-4.629594pp;4week95%-16.378236to+11.841798pp,99.5%-19.308779to+20.459514pp. Not supported;reused development only,no price/ROI/promotion.",
+      "next": "November29Eastern substantial experiment slot consumed. Retain fixed failure;no cutoff rescue or reverse rule."
     }
   ]
 }
