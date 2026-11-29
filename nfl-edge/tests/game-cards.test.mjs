@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';import {buildGameCards} from '../lib/game-cards.mjs';
 const now=Date.parse('2026-10-19T12:00:00Z'),game={game_id:'g',home_team:'SF',away_team:'WAS',kickoff:'2026-10-20T00:15:00Z'};
 const quote=(book,price=-110,p=.55,overrides={})=>({...game,book_key:book,market:'FULL_GAME_TOTAL',selection:'Over',line:51.5,american_odds:price,fair_probability:p,observed_at:'2026-10-19T11:59:00Z',...overrides});
@@ -14,3 +15,36 @@ test('costs can eliminate an apparent arb',()=>{assert.ok(twoLegPlan({oddsA:110,
 
 test('lean expiry follows oldest supporting reference, not latest offered quote',()=>{const qs=[quote('fanduel',110,.5),quote('draftkings',-110,.52,{observed_at:'2026-10-19T11:46:00Z'}),quote('pinnacle',-110,.54)];const p=buildGameCards([game],qs,{now,offeredBooks:['fanduel']})[0].picks[0];assert.equal(p.expires_at,'2026-10-19T12:01:00.000Z');assert.equal(p.reference_quotes.length,2);assert.ok(p.reference_quotes.every(r=>r.book_key!=='fanduel'));assert.deepEqual(p.reference_probability_range,{min:.52,max:.54});});
 test('expired supporting source cannot sustain a newly priced offer',()=>{const qs=[quote('fanduel',110,.5,{observed_at:'2026-10-19T12:00:00Z'}),quote('draftkings',-110,.52,{observed_at:'2026-10-19T11:46:00Z'}),quote('pinnacle',-110,.54)];assert.equal(buildGameCards([game],qs,{now:now+61000,offeredBooks:['fanduel']})[0].picks.length,0);});
+
+
+const schedule=JSON.parse(readFileSync(new URL('../ops/schedule-2026.json',import.meta.url),'utf8'));
+const reviewed=[
+  ['2026_12_LV_CLE','2026-11-30T01:20:00Z','2026-11-29T18:00:00Z'],
+  ['2026_12_TEN_JAX','2026-11-29T18:00:00Z','2026-11-29T21:05:00Z'],
+  ['2026_12_NE_LAC','2026-11-29T21:05:00Z','2026-11-30T01:20:00Z'],
+];
+
+test('flexed game stays upcoming until the reviewed official start, then closes',()=>{
+  for(const [id,start] of reviewed){
+    const games=schedule.filter(g=>g.game_id===id);
+    assert.equal(games.length,1);
+    assert.equal(buildGameCards(games,[],{now:Date.parse(start)-60000}).length,1,id);
+    assert.equal(buildGameCards(games,[],{now:Date.parse(start)+60000}).length,0,id);
+  }
+});
+
+test('fresh prices attached to superseded kickoffs cannot become flexed-game picks',()=>{
+  for(const [id,start,oldStart] of reviewed){
+    const g=schedule.find(row=>row.game_id===id);
+    const now=Date.parse(start)-60000;
+    const quotes=['fanduel','draftkings','pinnacle'].map(book=>({
+      ...g,kickoff:oldStart,book_key:book,market:'FULL_GAME_TOTAL',
+      selection:'Over',line:44.5,american_odds:110,fair_probability:.55,
+      observed_at:new Date(now).toISOString(),
+    }));
+    const cards=buildGameCards([g],quotes,{now});
+    assert.equal(cards.length,1,id);
+    assert.equal(cards[0].picks.length,0,id);
+    assert.equal(cards[0].shortfall,4,id);
+  }
+});
