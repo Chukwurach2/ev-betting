@@ -1,0 +1,69 @@
+{
+  "id": "nhl-prior-overtime-calibration-v1",
+  "registered_at": "2026-11-29T06:03:37Z",
+  "status": "registered",
+  "role": "exploratory_development_calibration_only",
+  "hypothesis": "Among teams on a next-Eastern-day18–36hour start gap against an opponent with at least48hours between starts, teams whose immediately prior game went beyond regulation have a lower full-game win residual versus consensus closing probability than otherwise eligible teams whose prior game ended in regulation.",
+  "motivation": "Additional prior-game workload may be incompletely priced. The overtime flag is only a binary after-regulation marker, not elapsed rest, minutes played, goalie workload or confirmation timing.",
+  "prior_inspection": "The entire2025–26source was already inspected for homecoming and immediate-rematch work. This is reused development data, not an untouched season, independent replication or blind sample. New overtime subgroup counts/endpoints have not been calculated. Old homecoming failure and rematch coverage failure remain unchanged; no cutoff rescue.",
+  "source": {
+    "url": "https://huggingface.co/datasets/minmaxxxer/nhl-closing-odds-2025-26",
+    "revision": "fa3ce3a5f3019aaa9f00626a01441a9e96529602",
+    "filename": "nhl_2025_26_closing_odds.csv",
+    "bytes": 335103,
+    "sha256": "459588b31cf4dd543f745910b018d42aa6c7ac4cbf53c9b2068e549dcb62b345",
+    "license": "Publisher CC BY4.0 label; attribution retained, upstream collection/provenance not independently certified. Use already retained private file; publish no raw rows.",
+    "semantics": "Pinned README states overtime=true for games decided after regulation, including shootout; final score and closing home-win probability include overtime."
+  },
+  "population": {
+    "season": "2025-26",
+    "season_type": "regular",
+    "regular_games": 1312,
+    "teams": 32,
+    "games_per_team": 82,
+    "start_inclusive": "2025-07-01T00:00:00Z",
+    "start_exclusive": "2026-07-01T00:00:00Z",
+    "postseason": "excluded"
+  },
+  "validation": "Abort whole diagnostic on duplicate game IDs, same-team fixture, duplicate team start, inconsistent team ID/name, invalid/naive date/time or Eastern date, wrong season, unknown overtime flag or nonfinite/out-of-range closing probability. No silent repairs.",
+  "exposure": {
+    "eligible": "Exactly one team has an immediately prior regular-season start18–36hours earlier inclusive and on the preceding America/New_York calendar date; its opponent has an immediately prior regular-season start at least48hours earlier. Both need prior same-season history. Current game counted once, oriented to that short-rest team.",
+    "treated": "Eligible short-rest team's immediately prior game's overtime flag is true.",
+    "control": "Same eligibility, immediately prior overtime flag false.",
+    "timing": "Only strictly prior schedule records and prior-game overtime determine exposure. Current/future score, win, overtime, probability changes and future schedule cannot select a candidate. Scheduled starts proxy rest; actual final/publication times are absent."
+  },
+  "feature_gates": {
+    "treated_at_least": 50,
+    "controls_at_least": 150,
+    "treated_teams_at_least": 15,
+    "calendar_weeks_at_least": 12,
+    "failure": "Return insufficient_feature_coverage without reading candidate final-score/winner endpoints. Lagged overtime is itself a previously observed outcome feature; do not call this outcome-blind data."
+  },
+  "endpoint": {
+    "primary": "Mean oriented win residual in treated minus controls; residual=I(short-rest team wins)-oriented close probability; home p or1-home p.",
+    "direction": "negative",
+    "finals": "For every eligible candidate, require finite nonnegative integer unequal final scores and verify moneyline_winner if supplied. Final includes overtime/shootout; no book settlement assertion.",
+    "secondary": "Counts,wins,mean closing probability,mean residual,Brier score,side counts,all coverage/exclusion counts; no subgroup searches."
+  },
+  "uncertainty": {
+    "method": "Circular four-calendar-week block bootstrap across every Eastern Monday week between first and last regular-season game, including empty weeks. Keep games/exposure fixed inside weeks.",
+    "draws": 20000,
+    "seed": 20261129,
+    "intervals": [
+      0.95,
+      0.995
+    ],
+    "quantile": "Sorted empirical values at ceil(q*N)-1, tails .025/.975 and .0025/.9975.",
+    "empty_group_draw": "Skip; if fewer than20000valid draws, intervals null and no lead."
+  },
+  "decision": {
+    "exploratory_replication_lead": "All gates pass, contrast<=-0.03 and upper99.5%bootstrap bound<0.",
+    "otherwise": "Not supported, or feature-infeasible when gate fails. No reverse rule or changed cutoffs.",
+    "promotion": "Never strategy validation or executable profitability. Even a lead requires separately registered genuinely new season/prospective feature/price evidence with exact rules/fees/availability and independent-source checks."
+  },
+  "multiplicity": "Exactly one contrast in this newly registered diagnostic.99.5%interval is a conservative exploratory diagnostic, not a claim of global familywise control across old tested families. No confirmatory pass is possible from reused development data. Future multi-family confirmation must freeze its correction before results.",
+  "power": "The minimum counts are feasibility floors, not proof of power for a3pp effect. Wide intervals remain inconclusive; no absence-of-effect claim, extra season search or lowered gate.",
+  "variants": "One fixed contrast only. No rest-band,season,team,side,OT-duration,goalie or price filters added after counts/results.",
+  "costs": "No executable per-book prices,limits,fees or quote/publication times. No ROI,CLV,offered-book probability,card or model promotion.",
+  "daily_slot": "If candidate endpoints are evaluated, consumes the2026-11-29Eastern substantial experiment slot. A feature-only feasibility abort does not evaluate that endpoint."
+}
