@@ -68,3 +68,44 @@ Do not infer authentication rejection, successful quote capture or remaining
 credits from it. No additional collector dispatch, quota request, account change,
 direct database write, manual deployment, main merge or statistical experiment
 was performed for this correction. Track release acceptance in [issue61](https://github.com/Chukwurach2/ev-betting/issues/61).
+
+
+## Follow-up: retained failure phase and conservative attempt accounting
+
+A read-only inspection of existing checkpoint metadata on November29 confirms
+the T−24 TEN@JAX record startedNovember28 21:32:49.016UTC and ended21:32:49.185UTC,
+statusfailed, zero quote rows. A server-side equality check confirms its safe
+stored reason is exactly `Provider event did not match exact matchup and kickoff`.
+Only whitelisted classifications/booleans were returned; no raw provider error,
+credential, subscriber quote table, account record or connection value was read.
+
+At the same inspection, the three exact stable game IDs in `public.games`
+still retained the superseded times in the table above. This is direct evidence
+that the proposed source correction has not yet reached those game rows.
+
+In the inspected deployed source, `find_provider_event` requires exact teams
+and kickoff. The worker raises that reason when candidate count is not one,
+before `fetch_event_odds`. The retained failure therefore identifies the
+matching phase; it is not evidence of a new authentication rejection.
+
+However, the original free-events response/candidate count was not retained in
+this review. A stale kickoff would reject an event carrying the official revised
+start, but absent or duplicated provider events can fail at the same guard.
+The stale schedule is a plausible mechanism, not a uniquely proven cause.
+The correction must still be followed by new authorized capture evidence.
+
+`checkpoints.collect` increments its conservative `used` counter before
+calling the fetch callback and reports `requests=used` and
+`credits_budgeted=used*cost_per_request`. Hence the prior aggregate of1request
+and2credits budgeted counts a reserved attempt, not a billing receipt. This
+particular retained matching failure precedes the odds call in that callback.
+Do not infer2actual paid credits, a quota refund, an increased remaining balance
+or successful quotes. No paid provider request or new free-events preflight
+was made during this follow-up.
+
+This read-only diagnosis supersedes the earlier unknown **failure phase**,
+while actual provider-event coverage, remaining quota and post-correction
+production capture remain unverified. It does not authorize retries, change
+missed/failed historical checkpoints, or promote any card. Both public phone
+feeds had zero fresh entries in the03:00UTC snapshots; NBA schedule review
+continues separately.
