@@ -60,3 +60,9 @@ jobs:
         run: |
           python -m unittest tests.test_sync_schedule -v
           node --test tests/game-cards.test.mjs
+
+      - name: NBA reviewed schedule-only coverage
+        run: |
+          node --check api/game-cards.js
+          node --check ny-picks.js
+          node --test tests/reviewed-nba-schedule.test.mjs tests/reviewed-nba-store.test.mjs tests/nba-schedule-route.test.mjs tests/nba-feed.test.mjs

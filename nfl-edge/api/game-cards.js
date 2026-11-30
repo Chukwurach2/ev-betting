@@ -1,4 +1,6 @@
 import {Client} from 'pg';
+import {readReviewedNbaSchedule} from '../lib/reviewed-nba-store.mjs';
+import {withReviewedNbaCoverage} from '../lib/reviewed-nba-schedule.mjs';
 import {nbaGames,NBA_EVENTS_URL} from '../lib/nba-feed.mjs';
 let nbaSchedule, nbaPending;
 async function schedule(){
@@ -22,7 +24,10 @@ export default async function handler(req,res){
   const quotes=(await client.query(`SELECT DISTINCT ON (home_team,away_team,kickoff,market,selection,line,book_key) home_team,away_team,kickoff,market,selection,line,sportsbook,book_key,american_odds,fair_probability,observed_at FROM public.${quoteTable} WHERE kickoff>now() AND kickoff<now()+interval '8 days' AND observed_at>=now()-interval '15 minutes' ORDER BY home_team,away_team,kickoff,market,selection,line,book_key,observed_at DESC LIMIT 12000`)).rows.map(q=>({...q,sport}));
   const requested=String(req.headers['x-edge-books']||'').split(',').filter(k=>NY_BOOKS[k]).map(normalizeBook);
   // Preferences travel in a header; never cache one user's filtered response for another.
-  return res.status(200).json({mode:'paper',sport,generated_at:new Date().toISOString(),games:buildGameCards(games,quotes,{offeredBooks:requested.length?requested:null}),disclaimer:'Exploratory market leans. Not proven returns. Recheck the exact price.'});
+  const pricedCards=buildGameCards(games,quotes,{offeredBooks:requested.length?requested:null});
+  const review=sport==='nba'?await readReviewedNbaSchedule(client):{rows:[],status:'not_applicable'};
+  const cards=sport==='nba'?withReviewedNbaCoverage(pricedCards,{reviewed:review.rows}):pricedCards;
+  return res.status(200).json({mode:'paper',sport,generated_at:new Date().toISOString(),games:cards,schedule_coverage:{reviewed_store:review.status},disclaimer:'Exploratory market leans. Not proven returns. Recheck the exact price.'});
  }catch{return res.status(503).json({error:'Game cards temporarily unavailable'});}
  finally{await client.end().catch(()=>{});}
 }
