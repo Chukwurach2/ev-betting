@@ -71,3 +71,18 @@ test('provider schedule request failure stays unavailable rather than appearing 
 });
 
 test('uninstalled review store preserves provider cards and reports no fallback availability',async()=>{const g=slate[0];const r=await route({storeMissing:true,events:[{id:'synthetic-provider',sport_key:'basketball_nba',home_team:g.home_team,away_team:g.away_team,commence_time:g.kickoff}],quoteRows:quotes(g)});assert.equal(r.status,200);assert.equal(r.body.games.length,1);assert.equal(r.body.games[0].picks.length,1);assert.equal(r.body.schedule_coverage.reviewed_store,'not_installed');});
+
+
+test('partial provider slate with ten-minute start conflicts does not hide reviewed games',async()=>{
+ const events=[slate[0],slate[2]].map((g,i)=>({id:'synthetic-shifted-'+i,sport_key:'basketball_nba',home_team:g.home_team,away_team:g.away_team,commence_time:new Date(Date.parse(g.kickoff)+600000).toISOString()}));
+ const r=await route({events,quoteRows:[...quotes(slate[0]),...quotes(slate[2])]});
+ assert.equal(r.status,200);assert.equal(r.requests,1);
+ // Seven official games plus two unresolved provider representations, not nine unique games.
+ assert.equal(r.body.games.length,9);
+ const official=r.body.games.filter(g=>g.schedule_only),provider=r.body.games.filter(g=>!g.schedule_only);
+ assert.equal(official.length,7);assert.equal(new Set(official.map(g=>g.official_event_id)).size,7);
+ assert.equal(provider.length,2);assert.deepEqual(new Set(provider.map(g=>g.provider_event_id)),new Set(events.map(g=>g.id)));
+ assert.ok(official.every(g=>g.provider_event_id===null&&g.picks.length===0&&g.fresh_quotes===0));
+ assert.ok(provider.every(g=>g.picks.length===0&&g.fresh_quotes===0));
+ assert.ok(events.every(e=>provider.some(g=>g.provider_event_id===e.id&&Date.parse(g.kickoff)===Date.parse(e.commence_time))));
+});
