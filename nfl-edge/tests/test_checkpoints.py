@@ -268,7 +268,8 @@ class MaterializeTests(unittest.TestCase):
             "quotes": [_quote_row(), _quote_row(sportsbook_key="fanduel",
                                                 sportsbook="FanDuel")],
             "home_team": "Kansas City Chiefs", "away_team": "Buffalo Bills",
-            "materialized_quote_ids": []}])
+            "materialized_quote_ids": [],
+            "trigger_quote_ids": ["fixture-trigger-q1", "fixture-trigger-q2"]}])
         out = materialize_quotes(conn)
         self.assertEqual(out["checkpoints_materialized"], 1)
         self.assertEqual(len(conn.inserts), 2)
@@ -303,7 +304,7 @@ class MaterializeTests(unittest.TestCase):
             "checkpoint_key": "ck2", "game_id": "g2",
             "kickoff": dt.datetime(2026, 9, 13, 17, 0, tzinfo=dt.timezone.utc),
             "quotes": [], "home_team": "A", "away_team": "B",
-            "materialized_quote_ids": []}])
+            "materialized_quote_ids": [], "trigger_quote_ids": []}])
         out = materialize_quotes(conn)
         self.assertEqual(out["checkpoints_materialized"], 0)
         self.assertEqual(conn.inserts, [])

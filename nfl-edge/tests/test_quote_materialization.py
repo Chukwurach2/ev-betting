@@ -27,13 +27,24 @@ def quote(selection):
                 selection=selection, line=44.5, sportsbook_key="book",
                 observed_at="2026-12-01T00:00:00Z")
 
+def quote_id(q, legacy=False, line_text=None):
+    # Independent fixture of the two persisted field orders. PostgreSQL
+    # jsonb numeric text can preserve a scale Python floats do not retain.
+    line = str(q["line"]) if line_text is None else line_text
+    fields = (["cp", q["provider_event_id"], q["market"], q["selection"],
+               line, q["sportsbook_key"], q["observed_at"]] if legacy else
+              ["cp", q["provider_event_id"], q["sportsbook_key"], q["market"],
+               q["selection"], line, q["observed_at"]])
+    return hashlib.sha256("|".join(fields).encode()).hexdigest()
+
 
 class Connection:
     """Models autocommit persistence and the old checkpoint-level SQL filter."""
     def __init__(self, quotes, fail_insert=None):
         self.row = dict(checkpoint_key="cp", game_id="game",
                         kickoff="2026-12-01T01:00:00Z",
-                        quotes=quotes, home_team="home", away_team="away")
+                        quotes=quotes, home_team="home", away_team="away",
+                        trigger_quote_ids=[quote_id(q) for q in quotes])
         self.saved = {}
         self.inserts = 0
         self.fail_insert = fail_insert
@@ -111,6 +122,47 @@ class Materialization(unittest.TestCase):
         self.assertTrue(any("public.ncaaf_edge_checkpoints" in sql for sql in db.tables))
         self.assertTrue(any("INSERT INTO public.ncaaf_edge_odds_quotes" in sql for sql in db.tables))
         self.assertFalse(any("public.nfl_edge_" in sql for sql in db.tables))
+
+
+    def test_trigger_written_checkpoint_is_not_inserted_again(self):
+        q = quote("Over")
+        db = Connection([q])
+        db.saved[quote_id(q)] = ("trigger-existing",)
+        self.assertEqual(self.materialize(db),
+                         dict(checkpoints_materialized=0, quote_rows_attempted=0))
+        self.assertEqual(db.inserts, 0)
+
+    def test_legacy_python_identity_is_still_recognized(self):
+        q = quote("Over")
+        db = Connection([q])
+        db.saved[quote_id(q, legacy=True)] = ("legacy-existing",)
+        self.assertEqual(self.materialize(db)["quote_rows_attempted"], 0)
+        self.assertEqual(db.inserts, 0)
+
+    def test_mixed_identity_formats_retry_only_the_missing_quote(self):
+        quotes = [quote("Over"), quote("Under"), dict(quote("Over"), line=45.5)]
+        db = Connection(quotes)
+        db.saved[quote_id(quotes[0])] = ("trigger-existing",)
+        db.saved[quote_id(quotes[1], legacy=True)] = ("legacy-existing",)
+        self.assertEqual(self.materialize(db)["quote_rows_attempted"], 1)
+        self.assertEqual(len(db.saved), 3)
+        self.assertIn(quote_id(quotes[2]), db.saved)
+
+    def test_database_numeric_text_identity_is_preserved(self):
+        q = quote("Over")
+        db = Connection([q])
+        exact = quote_id(q, line_text="44.50")
+        db.row["trigger_quote_ids"] = [exact]
+        db.saved[exact] = ("trigger-existing",)
+        self.assertEqual(self.materialize(db)["quote_rows_attempted"], 0)
+        self.assertEqual(db.inserts, 0)
+
+    def test_incomplete_database_identity_fails_before_insert(self):
+        db = Connection([quote("Over")])
+        db.row["trigger_quote_ids"] = [None]
+        with self.assertRaisesRegex(ValueError, "identity"):
+            self.materialize(db)
+        self.assertEqual(db.inserts, 0)
 
 
 if __name__ == "__main__":
