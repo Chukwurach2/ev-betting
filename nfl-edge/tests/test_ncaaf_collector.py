@@ -190,9 +190,10 @@ class StoreTableTests(unittest.TestCase):
             "checkpoint_key": "ck1", "game_id": "ncaaf-abc",
             "kickoff": dt.datetime(2026, 9, 19, 16, 0, tzinfo=dt.timezone.utc),
             "quotes": [], "home_team": "Texas Longhorns",
-            "away_team": "Oklahoma Sooners"}])
+            "away_team": "Oklahoma Sooners", "materialized_quote_ids": [],
+            "trigger_quote_ids": []}])
         out = materialize_quotes(conn, sport="ncaaf")
-        self.assertEqual(out["checkpoints_materialized"], 1)
+        self.assertEqual(out["checkpoints_materialized"], 0)
         joined = "\n".join(conn.statements)
         self.assertIn("ncaaf_edge_checkpoints", joined)
         self.assertIn("ncaaf_edge_odds_quotes", joined)

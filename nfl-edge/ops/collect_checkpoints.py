@@ -248,14 +248,11 @@ def pair_quotes(payload,allowed_books=None,sport='nfl'):
 def materialize_quotes(connection,sport='nfl'):
     """Fan captured checkpoint quotes out into the sport's odds-quotes table.
 
-    The live collector stores quotes as a jsonb array on the checkpoint row;
-    the picks engine and settlement CLV read the normalized odds-quotes
-    table (migration 002 designed it for exactly this fan-out, but no code
-    ever performed it -- so the forward shadow loop was silently starved of
-    quotes). Idempotent: quote_id is a deterministic hash, so re-runs and
-    the one-time backfill of old checkpoints insert nothing twice.
-    Best-effort: a failure here must never break collection; the next run
-    retries anything missed.
+    A database trigger may already fan captured payloads into normalized rows.
+    This best-effort recovery path recognizes both the audited trigger identity
+    and the historical Python identity, so partial retries do not duplicate
+    already stored quotes. New fallback rows use the trigger identity computed
+    from PostgreSQL jsonb text, preserving numeric scale and source timestamps.
 
     sport selects the checkpoint/quotes tables via the sports registry.
     Default 'nfl' keeps every existing call site identical; 'ncaaf' writes
@@ -266,21 +263,43 @@ def materialize_quotes(connection,sport='nfl'):
     rows = connection.execute(
         """
         SELECT c.checkpoint_key, c.game_id, c.kickoff, c.quotes,
-               g.home_team, g.away_team
+               g.home_team, g.away_team,
+               ARRAY(SELECT q.quote_id FROM public.%s q
+                     WHERE q.checkpoint_key = c.checkpoint_key)
+                   AS materialized_quote_ids,
+               ARRAY(SELECT encode(sha256(convert_to(
+                   c.checkpoint_key || '|' || (j.quote->>'provider_event_id') ||
+                   '|' || (j.quote->>'sportsbook_key') ||
+                   '|' || (j.quote->>'market') || '|' || (j.quote->>'selection') ||
+                   '|' || (j.quote->>'line') || '|' || (j.quote->>'observed_at'),
+                   'UTF8')), 'hex')
+                   FROM jsonb_array_elements(c.quotes) WITH ORDINALITY AS j(quote,n)
+                   ORDER BY j.n) AS trigger_quote_ids
         FROM public.%s c
         JOIN public.games g ON g.game_id = c.game_id
         WHERE c.status = 'captured'
-          AND NOT EXISTS (SELECT 1 FROM public.%s q
-                          WHERE q.checkpoint_key = c.checkpoint_key)
-        """ % (cp_table,q_table)).fetchall()
+        """ % (q_table,cp_table)).fetchall()
     attempted = 0
+    materialized = 0
     for r in rows:
-        for q in (r["quotes"] or []):
-            qid = hashlib.sha256("|".join([
+        # A prior autocommitted row does not prove the payload is complete.
+        # Compare exact quote IDs so interrupted checkpoints can recover.
+        existing = set(r["materialized_quote_ids"] or [])
+        checkpoint_attempted = 0
+        payload = r["quotes"] or []
+        trigger_ids = r["trigger_quote_ids"] or []
+        if len(payload) != len(trigger_ids):
+            raise ValueError("Materialized quote identity count mismatch")
+        for q, qid in zip(payload, trigger_ids):
+            if not qid:
+                raise ValueError("Incomplete materialized quote identity")
+            legacy_id = hashlib.sha256("|".join([
                 r["checkpoint_key"], str(q.get("provider_event_id")),
                 str(q.get("market")), str(q.get("selection")),
                 str(q.get("line")), str(q.get("sportsbook_key")),
                 str(q.get("observed_at"))]).encode()).hexdigest()
+            if qid in existing or legacy_id in existing:
+                continue
             connection.execute(
                 """
                 INSERT INTO public.%s
@@ -298,8 +317,12 @@ def materialize_quotes(connection,sport='nfl'):
                  q.get("american_odds"), q.get("fair_probability"),
                  q.get("observed_at"), q.get("settlement_rules"),
                  q.get("ny_licensed")))
+            existing.update((qid, legacy_id))
             attempted += 1
-    return {"checkpoints_materialized": len(rows),
+            checkpoint_attempted += 1
+        if checkpoint_attempted:
+            materialized += 1
+    return {"checkpoints_materialized": materialized,
             "quote_rows_attempted": attempted}
 
 
@@ -427,3 +450,4 @@ if __name__=='__main__':
         traceback.print_exc()
         print(json.dumps({'status':'failed','reason':'Worker prerequisites or collection failed; no recommendations published'}))
         sys.exit(1)
+

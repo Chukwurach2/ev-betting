@@ -267,7 +267,9 @@ class MaterializeTests(unittest.TestCase):
             "kickoff": dt.datetime(2026, 9, 13, 17, 0, tzinfo=dt.timezone.utc),
             "quotes": [_quote_row(), _quote_row(sportsbook_key="fanduel",
                                                 sportsbook="FanDuel")],
-            "home_team": "Kansas City Chiefs", "away_team": "Buffalo Bills"}])
+            "home_team": "Kansas City Chiefs", "away_team": "Buffalo Bills",
+            "materialized_quote_ids": [],
+            "trigger_quote_ids": ["fixture-trigger-q1", "fixture-trigger-q2"]}])
         out = materialize_quotes(conn)
         self.assertEqual(out["checkpoints_materialized"], 1)
         self.assertEqual(len(conn.inserts), 2)
@@ -289,21 +291,22 @@ class MaterializeTests(unittest.TestCase):
         self.assertEqual(conn.inserts[0][1][0], conn2.inserts[0][1][0])
         self.assertNotEqual(conn.inserts[0][1][0], conn.inserts[1][1][0])
 
-    def test_skips_already_materialized_checkpoints(self):
+    def test_no_captured_checkpoints_has_no_work(self):
         from collect_checkpoints import materialize_quotes
-        conn = FakeConnection([])  # NOT EXISTS filtered everything
+        conn = FakeConnection([])  # No captured checkpoint rows.
         out = materialize_quotes(conn)
         self.assertEqual(out["checkpoints_materialized"], 0)
         self.assertEqual(conn.inserts, [])
 
-    def test_empty_quotes_array_materializes_checkpoint(self):
+    def test_empty_quotes_array_has_no_attempted_work(self):
         from collect_checkpoints import materialize_quotes
         conn = FakeConnection([{
             "checkpoint_key": "ck2", "game_id": "g2",
             "kickoff": dt.datetime(2026, 9, 13, 17, 0, tzinfo=dt.timezone.utc),
-            "quotes": [], "home_team": "A", "away_team": "B"}])
+            "quotes": [], "home_team": "A", "away_team": "B",
+            "materialized_quote_ids": [], "trigger_quote_ids": []}])
         out = materialize_quotes(conn)
-        self.assertEqual(out["checkpoints_materialized"], 1)
+        self.assertEqual(out["checkpoints_materialized"], 0)
         self.assertEqual(conn.inserts, [])
 
 
