@@ -266,21 +266,29 @@ def materialize_quotes(connection,sport='nfl'):
     rows = connection.execute(
         """
         SELECT c.checkpoint_key, c.game_id, c.kickoff, c.quotes,
-               g.home_team, g.away_team
+               g.home_team, g.away_team,
+               ARRAY(SELECT q.quote_id FROM public.%s q
+                     WHERE q.checkpoint_key = c.checkpoint_key)
+                   AS materialized_quote_ids
         FROM public.%s c
         JOIN public.games g ON g.game_id = c.game_id
         WHERE c.status = 'captured'
-          AND NOT EXISTS (SELECT 1 FROM public.%s q
-                          WHERE q.checkpoint_key = c.checkpoint_key)
-        """ % (cp_table,q_table)).fetchall()
+        """ % (q_table,cp_table)).fetchall()
     attempted = 0
+    materialized = 0
     for r in rows:
+        # A prior autocommitted row does not prove the payload is complete.
+        # Compare exact quote IDs so interrupted checkpoints can recover.
+        existing = set(r["materialized_quote_ids"] or [])
+        checkpoint_attempted = 0
         for q in (r["quotes"] or []):
             qid = hashlib.sha256("|".join([
                 r["checkpoint_key"], str(q.get("provider_event_id")),
                 str(q.get("market")), str(q.get("selection")),
                 str(q.get("line")), str(q.get("sportsbook_key")),
                 str(q.get("observed_at"))]).encode()).hexdigest()
+            if qid in existing:
+                continue
             connection.execute(
                 """
                 INSERT INTO public.%s
@@ -298,8 +306,12 @@ def materialize_quotes(connection,sport='nfl'):
                  q.get("american_odds"), q.get("fair_probability"),
                  q.get("observed_at"), q.get("settlement_rules"),
                  q.get("ny_licensed")))
+            existing.add(qid)
             attempted += 1
-    return {"checkpoints_materialized": len(rows),
+            checkpoint_attempted += 1
+        if checkpoint_attempted:
+            materialized += 1
+    return {"checkpoints_materialized": materialized,
             "quote_rows_attempted": attempted}
 
 
@@ -427,3 +439,4 @@ if __name__=='__main__':
         traceback.print_exc()
         print(json.dumps({'status':'failed','reason':'Worker prerequisites or collection failed; no recommendations published'}))
         sys.exit(1)
+
