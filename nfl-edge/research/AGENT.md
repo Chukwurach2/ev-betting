@@ -2,7 +2,7 @@
 
 ## User mandate
 
-Find and rigorously test potential edges across the entire NFL: full-game moneylines, spreads, totals, team totals, halves/quarters, drive markets and player props where reliable historical data, exact settlement rules and executable current prices exist. Improve the implementation, retain experiment history, and integrate validated signals into the existing app. The user places wagers. This authorizes project research, reversible code changes, tests, GitHub commits/deployments and appropriate Neon data updates; it does not override platform approvals or authorize credential exposure, paid subscriptions, wagers or changes to personal stakes.
+Find and rigorously test potential edges across the entire NFL: full-game moneylines, spreads, totals, team totals, halves/quarters, drive markets and player props where reliable historical data, exact settlement rules and executable current prices exist. Improve the implementation, retain experiment history, and integrate validated signals into the existing app. The user places wagers. This authorizes project research, reversible code changes, tests, GitHub commits and focused PRs. Respect outstanding action-specific approvals for consequential releases and database writes; repository guidance does not override them. Do not expose credentials, buy subscriptions, place wagers or change personal stakes.
 
 ## Canonical systems
 
@@ -14,7 +14,18 @@ Find and rigorously test potential edges across the entire NFL: full-game moneyl
 
 ## Current evidence, not assumed readiness
 
-The drive challenger failed to improve overall log loss. The direct Q1 challenger was evaluated on 816 games, with loss 0.615154 vs 0.615635 baseline; its 95% difference interval crosses zero. Neither is production validated. Reports and reproducible jobs are in `model/reports` and `.github/workflows/nfl-edge.yml`. The latter has a safe source bootstrap avoiding unrelated submodule resolution. No automatic inference publisher or frequent checkpoint process is active. `ops/collect_checkpoints.py` implements SHADOW quote collection only. Its runtime credential and scheduler still need activation. Vercel Hobby's cron cadence is insufficient for the narrow windows. Hourly assistant tasks do not fill that gap or imply continuous prices.
+The drive challenger failed to improve overall log loss. The direct Q1 challenger was evaluated on 816 games, with loss 0.615154 vs 0.615635 baseline; its 95% difference interval crosses zero. Neither is production validated. Reports and reproducible jobs are in `model/reports` and `.github/workflows/nfl-edge.yml`. The latter has a safe source bootstrap avoiding unrelated submodule resolution. No automatic inference publisher or frequent checkpoint process is active. `ops/collect_checkpoints.py` implements SHADOW quote collection only. Credential recovery and scheduled collection have been verified: [recovery run39249776550](https://github.com/Chukwurach2/ev-betting/actions/runs/39249776550) attempt2 captured one event with zero failures, and [scheduled run41507535924](https://github.com/Chukwurach2/ev-betting/actions/runs/41507535924) executed the quota-guarded main. Inspect actual newer logs, source times, stored quotes and phone responses before describing present readiness. A configured scheduler, a green workflow or a successful capture does not certify quote materialization, fresh phone delivery or model validation. Hourly assistant tasks do not imply continuous prices.
+
+
+## Delivery scope and operating boundaries
+
+NFL and NBA exploratory per-game research are both in scope, separate from the validated-model publication policy below. Preserve sport-specific schedule, quote and probability storage; do not reuse NFL model probabilities for NBA. Curated observations are not an automatic player-prop or subscriber-data pipeline. Retain missing-input shortfalls instead of inventing supported picks, and keep individual correlated alternatives distinct from a parlay or a bet-all strategy.
+
+Use the current permitted source snapshot and exact offered book/contract when reviewing an exploratory card. Keep unknown reference age null, unverified injury/roster/minutes or rule conditions explicit, and expired observations out of active cards. Read [mobile delivery](../docs/mobile-picks-delivery.md), [private delivery](../docs/private-research-delivery.md) and the actual publisher implementation before inserting permitted original analysis. Verify owner-scoped read and rendered phone visibility before claiming delivery; never inspect personal account records to infer ownership.
+
+The provider allowance is the FREE 500-credit monthly plan, not a paid 20,000-credit budget. A calendar reset does not establish the current balance. Check known free-events quota headers before quota-consuming work; the current NFL guard retains a 50-credit reserve and at most one two-credit request per run. Do not infer a shared NFL/NBA monthly allocator, dispatch a duplicate capture to refresh an unchanged report, or retrieve key values.
+
+Keep raw subscriber/licensed observations and private paper receipts out of GitHub. Report original aggregate evidence and source limitations. Preserve unresolved permission/release decisions: a recurring instruction, stale credential warning or repository mandate does not approve a previously rejected action or an alternate-route retry. Continue independent permitted research while approvals are pending.
 
 ## One hourly research/watch iteration
 
