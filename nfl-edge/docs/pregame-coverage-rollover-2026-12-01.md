@@ -1,0 +1,11 @@
+# Pregame coverage rollover — December1,2026 UTC
+
+The November30 23:19UTC trigger was delayed: independent phone feeds were generated December1 00:02:49Z(NBA) and00:02:50Z(NFL), both with zero fresh entries. Local rollover preparation was recorded at its actual later timestamp. No pregame decision was backdated.
+
+Two earlier NBA preparation records passed their reviewed official scheduled cutoff. The official [November30 schedule reader](https://www.nba.com/games?date=2026-11-30) still displayed PREGAME, so this is a scheduled-cutoff rejection, not verified actual tipoff or proof of a newly announced start. Do not extend the pregame eligibility window from an assumed ten-minute provider delay. The source response still carried later provider starts at00:02; those do not certify executable pregame contracts. Previous packets remain preserved rather than rewritten as active observations.
+
+Two later official listings now fall inside the next24hours: [Indiana at Cleveland](https://www.nba.com/game/ind-vs-cle-0022600319) and [Memphis at Philadelphia](https://www.nba.com/game/mem-vs-phi-0022600320), both December2 00:00UTC. Neither team pair appeared in the00:02 NBA response. New private preparation packets retain official IDs/source links and null provider identities, lines, books, prices, fair probabilities and liquidity. Current injury/roster/minutes review is pending; no earlier unsubmitted status is carried forward as current evidence.
+
+The private rollover set therefore contains five remaining prior preparations plus two later ones, all with zero supported priced entries and28NBA shortfall. These are empty market-watch requirements, not seven ready game cards or28picks. The next NFL game remains separately unpriced with four-entry shortfall. No owner-scoped phone publication or rendering is claimed.
+
+Private `runs/coverage-rollover-2026-12-01T0002/` preserves active preparation, scheduled-cutoff rejections and both timestamped feeds. No unpriced preparation was appended as a fill or prospective paper trial observation. UTC month rollover is not a quota-balance receipt: do not assume500remaining without fresh provider headers. No provider odds request, ledger/DB change, experiment, deployment or release/access retry occurred. Existing approvals remain pending.

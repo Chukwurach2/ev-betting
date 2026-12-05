@@ -1,0 +1,9 @@
+# Observed quota stand-down — November30,2026
+
+Inspected existing scheduled [run46394960115](https://github.com/Chukwurach2/ev-betting/actions/runs/46394960115), job141766512721, at actual10:49UTC. It ran main`3cf60a23081b2bd07a8de6fb52877f8e8e89103b` and completed successfully. This was the NCAAF checkpoint workflow, not NFL or NBA capture.
+
+At09:55:06.8298295Z its log reported `quota_reserve_stand_down`, sport`ncaaf`, remaining275 and reserve2000. This establishes an observed worker-reported balance at that preflight time; it does not establish the later balance, a new plan, a shared monthly allocator or new permission to consume credits. The 2000-credit college reserve is inconsistent with the project’s stated500-credit free monthly allowance and caused conservative stand-down. It was not lowered or otherwise changed. No paid odds capture is evidenced by this execution. Existing cumulative database counts printed afterward are historical, not new captures.
+
+Do not treat this green workflow as fresh NFL/NBA coverage or as a credential failure. The public feeds at10:48:26.983Z (NBA) and10:48:27.786Z (NFL) returned11/15 upcoming rows and zero fresh entries. Official schedules were rechecked; existing per-game no-price conditions remain. The run was already scheduled: no dispatch, rerun, key retrieval, new odds request or account/configuration change was performed by this review.
+
+Private `runs/quota-standdown-2026-11-30T1048/` retains only selected nonsecret log evidence and the independent feed receipts. Raw job logs are not published. Continue conserving the free allowance; before any later authorized quota-consuming operation, recheck provider headers and the applicable NFL/NBA guard rather than relying on this aging number. Existing release/access approvals remain pending. No paper-ledger change, model promotion, statistical experiment, phone publication or deployment.

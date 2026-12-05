@@ -1,0 +1,15 @@
+# December 4 NBA availability preparation
+
+Reviewed at actual 12:30:55Z on December 4, after delayed host/approval completion. The [official 03:45 AM ET injury report](https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_03_45AM.pdf) is an 08:45Z source snapshot, approximately 3 hours 46 minutes old at review. It is not a latest-report certification or a fresh offered price.
+
+Both December 4 games have both teams submitted in this snapshot: 17 listed statuses, comprising 12 Out, 3 Questionable and 2 Doubtful. Four unsubmitted teams belong to December 5 and were excluded. Both PDF pages were rendered and visually reviewed; counts were cross-checked against extracted text, including the continuation onto page two. Player/team roster identity, active status and expected minutes were not independently certified. Do not promote a player or directional game lean from these labels alone.
+
+The two original unpriced preparations from [the prior rollover](pregame-rollover-2026-12-04.md) were preserved in a new private review version. Each still has zero priced entries and a four-entry shortfall. Offered price, fair probability and minimum acceptable odds remain null. Exact eligible offers, current availability/minutes, settlement rules and liquidity remain pending; no provider ID mapping or quote join was adopted. This is eight missing supported entries, not an eight-pick card.
+
+Private evidence is in `runs/nba-availability-2026-12-04T0858/`: source PDF, extracted text, two-page rendering, independent feed files and `review.json`. The directory is a task label; download and review occurred after 12:30Z. Source: 83,259 bytes, SHA256 `c29f4c769aa4e469abb756be83ad3283b8cf94b3b1e857fb20b8bdbc12ca0ed0`. No raw report or player table is reproduced here.
+
+Read-only phone responses generated 12:30:22Z returned 14 NFL and 4 NBA upcoming rows, both with zero fresh entries. The [official NFL schedule](https://www.nfl.com/schedules/2026/reg13/) has no pregame start within the review's next 24 hours; both officially listed [December 4 NBA games](https://www.nba.com/games?date=2026-12-04) remain inside it. Row counts are not full league-day coverage or rendered phone verification.
+
+A separately inspected scheduled job, [47295983757](https://github.com/Chukwurach2/ev-betting/actions/runs/47295983757), was college football, not NFL/NBA capture. Its 08:16:18Z log reports quota-reserve stand-down with 488 remaining against a 2,000 reserve. This is a point-in-time quota receipt, not the current balance or evidence of a new NFL/NBA odds request. No manual collector was dispatched.
+
+Validation asserted the 17-status breakdown, four next-day exclusions, two null-priced conditional packets and the unchanged raw paper-ledger hash. The initial read approval review timed out; its explicitly allowed single retry succeeded. Prior denied browser, release and database writes were not retried. No private publication, ledger append, new statistical experiment, wager, merge or deployment. Current eligible prices and a later availability/identity review remain required for a supported card.
