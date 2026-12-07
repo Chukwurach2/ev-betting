@@ -1,0 +1,7 @@
+# BetMGM football rule evidence review — December 2, 2026
+
+The [operator's overtime explainer](https://sports.betmgm.com/en/blog/nfl/does-overtime-count-in-nfl-college-football-betting-bm06/) rendered with a September 14, 2026 publication date. It describes overtime treatment for football and distinguishes second-half from fourth-quarter markets. However, its own disclaimer identifies the content as entertainment and author opinion rather than official operator views. The help link visible in the article footer targets the New Jersey help domain.
+
+This supports discovery of a rule question, but does not establish the exact historical New York full-game spread contract, rule version, abandonment treatment or an accepted offer. No state-specific rule scope was transferred from the article or the Massachusetts search results. In particular, the two retained BetMGM CAR/TB spread observations remain unresolved; an official final alone is insufficient to grade them.
+
+Added zero contract records and zero grades. The latest complete paper baseline remains the 127-graded cohort documented in [theScore Bet review](car-tb-scorebet-contract-2026-12-02.md); no recomputed performance is claimed here. No raw ledger change, provider collection, private publication, release, wager or statistical experiment. Next useful evidence is an applicable jurisdiction-specific primary rule document with effective date and exact market association, not another generic overtime explainer.
