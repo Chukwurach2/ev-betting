@@ -128,7 +128,7 @@ test('spread and total cards require a finite explicit line',()=>{
    assert.throws(()=>validateLean(p),/contract line/);
    assert.equal(leanState(p,now),'unavailable');
   }
-  for(const line of [0,-3.5,210.5,'0','-3.50','210.50'])assert.doesNotThrow(()=>validateLean({...fixture(),market,line,selection:market==='FULL_GAME_SPREAD'?'A':'Over'}));
+  for(const line of [0,-3.5,210.5,'0','-3.50','210.50'])assert.doesNotThrow(()=>validateLean({...fixture(),sport:'nfl',market,line,selection:market==='FULL_GAME_SPREAD'?'A':'Over'}));
  }
 });
 test('equivalent decimal spellings cannot publish competing versions',()=>{
@@ -208,4 +208,22 @@ test('equivalent kickoff instants retain one event identity across market altern
  const first=fixture(),second={...first,id:'second',selection:'Under',kickoff:'2026-10-20T15:00:00-04:00'};
  assert.doesNotThrow(()=>validateLeanBatch([first,second]));
  assert.equal(visibleLeans([first,second].map(payload=>({payload})),{sport:'nba',books:['draftkings'],now}).length,2);
+});
+
+
+test('NBA full-game cards reject unsupported push and fractional contracts before review promotion',()=>{
+ const verified={...fixture(),review_status:'observed',offer_verified:true,availability_checked:true,rules_verified:true};
+ for(const market of ['FULL_GAME_SPREAD','FULL_GAME_TOTAL']){
+  const p={...verified,market,selection:market==='FULL_GAME_SPREAD'?'A':'Over'};
+  for(const line of [0,3,-3,210,'210','-3.00',3.25,210.75,'210.25',Number.MAX_SAFE_INTEGER]){
+   assert.throws(()=>validateLean({...p,line}),/half-point/);
+   assert.equal(leanState({...p,line},now),'unavailable');
+  }
+  for(const line of [3.5,-3.5,210.5,'3.50','210.50']){
+   assert.doesNotThrow(()=>validateLean({...p,line}));
+   assert.equal(leanState({...p,line},now),'observed');
+  }
+  // NFL contracts retain their existing explicit settlement-rule boundary.
+  for(const line of [0,3,210,'210'])assert.doesNotThrow(()=>validateLean({...p,sport:'nfl',line}));
+ }
 });

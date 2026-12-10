@@ -16,6 +16,10 @@ export function validateLean(p){
   const line=p.line;
   if(!((typeof line==='number'||typeof line==='string'&&/^-?\d+(?:\.\d+)?$/.test(line))&&Number.isFinite(Number(line))))throw Error('Missing or invalid contract line');
  }
+ if(p.sport==='nba'&&['FULL_GAME_SPREAD','FULL_GAME_TOTAL'].includes(p.market)){
+  const doubled=Number(p.line)*2;
+  if(!Number.isSafeInteger(doubled)||doubled%2===0)throw Error('NBA full-game cards require a half-point contract line');
+ }
  if(['FULL_GAME_SPREAD','FULL_GAME_TOTAL'].includes(p.market)){
   if(p.home_team===p.away_team)throw Error('Ambiguous event participants');
   if(p.market==='FULL_GAME_SPREAD'&&![p.home_team,p.away_team].includes(p.selection))throw Error('Selection must identify an event participant');
