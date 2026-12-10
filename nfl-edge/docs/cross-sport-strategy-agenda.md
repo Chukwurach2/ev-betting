@@ -145,3 +145,8 @@ void/ungraded decisions. Neither source clears prospective profitability or
 independent confirmation gates. Seek authorized complete capture histories,
 not subgroup searches on these selected samples. Existing failed mechanisms
 remain failed; no new statistical experiment was run for this audit.
+
+
+## HoopsAPI source-use and timestamp audit (2026-12-10)
+
+The [metadata audit](hoopsapi-source-use-freshness-2026-12-10.md) separates provider-wide scrape freshness, game-wide price changes and first-seen history timestamps. Advertised free closing archives do not supply the registered decision-time bundle. Account requirements and raw-data/competing-aggregation restrictions prevent assuming public-feed permission from a free plan. No account, key, paid access, market rows or new statistical experiment was acquired; source remains proposed/unconnected pending authorized use and coverage/provenance verification.
