@@ -1,0 +1,13 @@
+# NBA schedule coverage gap —2026-11-30UTC
+
+The official November30 slate has seven games absent from the phone NBA schedule response generated01:03:17.226Z, six inside the next24hours. A game can therefore be missing before quote evaluation; the displayed zero-pick count alone does not describe full slate coverage. Detailed independently linked game-center facts and acceptance criteria are retained in [issue65](https://github.com/Chukwurach2/ev-betting/issues/65).
+
+The observed API returned six rows: two remaining November29 games and four later games. No row had a start on the November30Eastern game date. This is a timestamped end-to-end observation, not proof of any particular raw provider response.
+
+Exact main `3cf60a23081b2bd07a8de6fb52877f8e8e89103b` reads the documented free NBA events route through a five-minute process cache, then filters valid NBA events to an eight-day future horizon. An offline reproduction using seven explicitly synthetic provider IDs and the independently reviewed official starts retained all seven through that exact adapter. Six satisfy the24hour horizon at the retained response timestamp. The code's eight-day cutoff does not reproduce the omission when valid fixtures are present.
+
+The raw provider payload was not acquired in this investigation. Upstream absence or malformed fields, cache behavior and another path remain unresolved possibilities. Response generated_at is not source-event freshness. Do not invent provider IDs, join by display names, transfer another game's quotes, silently bridge starts or claim a fallback already exists. Official IDs remain separate from null provider IDs.
+
+Private `runs/nba-schedule-gap-2026-11-30T0103/` retains the response, exact adapter, audit and seven conditional no-price packets: zero supported entries/28shortfall, including24for the six within24hours. Injury/roster/minutes review is pending for these packets. Prices, books, lines, fair probabilities, fees, liquidity and quote/reference/expiry times are null. These are coverage receipts, not new priced game cards or published picks.
+
+Next work must reconcile permitted source-event coverage with official IDs/starts and document exclusions/cache age. A reviewed schedule-only fallback must keep no-price coverage distinct and refuse unmapped quotes. No new provider poll, paid collection, ledger append, deployment, merge or second statistical experiment occurred. PR62 merge authorization remains pending and is independent of this gap. Both official NFL/NBA schedules were rechecked; NFL API at01:03Z had15upcoming rows and zero fresh picks.

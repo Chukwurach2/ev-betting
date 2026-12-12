@@ -1,0 +1,9 @@
+# December 2 NBA availability review
+
+Reviewed the [official 3:00PM Eastern injury report](https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-02_03_00PM.pdf), source time 20:00Z, at actual 20:14:12Z after a delayed trigger. This supersedes the earlier morning injury snapshot for preparation; it is not a claim that no later report exists.
+
+For today's eleven-game slate, the report contains 95 player-status rows: 77 Out, 12 Questionable, 2 Doubtful, 2 Probable and 2 Available. Three teams have not submitted, leaving two games incomplete and nine with both teams submitted. Six separate unsubmitted teams belong to tomorrow and are excluded from today's count. Reported availability does not certify current roster identity, expected minutes or a usable selection.
+
+Retained seven-page PDF, extracted text, rendered contact sheet, review audit and eleven updated private unpriced preparation packets under `runs/nba-availability-2026-12-02T2013/`. Source: 98,999 bytes, SHA256 `320b020bdce490f1da7d5aa411bbc3c83123fa9aced115a6a0e1d7edc94bbe04`. All pages were visually inspected. Per-page player counts reconcile 13+17+16+18+16+15+0=95. A provisional expected-count assertion of 83 failed and was rejected; the corrected visual reconciliation is retained. Extraction reverses row order on the final page, so naive date slicing was not used.
+
+Offers and fair probabilities remain null; zero priced entries against a 44-entry target. No cards promoted, published or appended as paper fills. NFL's independent feed generated 12:39:37Z had zero entries; NBA read timed out. Those earlier reads are not current 20:14Z quote verification. No provider odds capture, statistical experiment, wager or deployment. Recheck injuries and exact eligible offers before any candidate becomes ready.
